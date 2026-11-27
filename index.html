@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Content Factory</title>
+<style>body{font:15px -apple-system,system-ui,sans-serif;color:#3f3f46;background:#fafafa;display:flex;min-height:100vh;margin:0;align-items:center;justify-content:center;text-align:center;padding:24px}</style>
+</head>
+<body>
+<p id="msg">Weiter zu Content Factory …</p>
+<script>
+// Instagram and TikTok only send people back to an https address. This page
+// passes the answer on to Content Factory on this computer (localhost). It
+// holds no secrets: the code is worthless without the app secret that only
+// the local app has, and the local app accepts only a state it issued itself.
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var state = params.get("state") || "";
+  // The local app encodes its port at the end of the state: "<random>.<port>".
+  var match = /^[A-Za-z0-9_-]{20,}\.(\d{2,5})$/.exec(state);
+  if (!match) {
+    document.getElementById("msg").textContent = "Ungültiger Aufruf. Bitte die Verbindung in Content Factory neu starten.";
+    return;
+  }
+  var forward = new URLSearchParams();
+  ["code", "state", "error", "error_reason", "error_description", "scopes"].forEach(function (key) {
+    if (params.has(key)) forward.set(key, params.get(key));
+  });
+  window.location.replace("http://localhost:" + match[1] + "/api/oauth/callback?" + forward.toString());
+})();
+</script>
+</body>
+</html>
